@@ -12,8 +12,8 @@ let weekdays = ['', 'Mon', '', 'Wed', '', 'Fri', '']//every other row named, the
 </script>
 
 <template>
-	<!-- a day's square and the gap between squares grow with the window, set once here as --cell and --gap, so six months of weeks fit a phone and fill a wide screen -->
-	<div class="flex gap-[var(--gap)] text-[0.65rem] leading-none text-neutral-500 [--cell:8px] [--gap:2px] sm:[--cell:14px] sm:[--gap:3px] lg:[--cell:16px] lg:[--gap:4px] dark:text-neutral-400">
+	<!-- a day's square and the gap between squares grow with the window, set once here as --cell and --gap, so six months of weeks fit a phone and fill a wide screen; pr-2 makes room for the name of a month that begins in the last week, which is wider than that week's squares -->
+	<div class="flex gap-[var(--gap)] pr-2 text-[0.65rem] leading-none text-neutral-500 [--cell:8px] [--gap:2px] sm:[--cell:14px] sm:[--gap:3px] lg:[--cell:16px] lg:[--gap:4px] dark:text-neutral-400">
 		<div class="flex flex-col gap-[var(--gap)] pr-1">
 			<div class="h-4"></div>
 			<div v-for="(name, i) in weekdays" :key="i" class="flex h-[var(--cell)] items-center">{{ name }}</div>
