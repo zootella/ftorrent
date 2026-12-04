@@ -3,6 +3,7 @@ import taskLists from 'markdown-it-task-lists'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Size } from '@zootella/ergo'//small helpers from the ergo project, the same in javascript, python, rust, and go
 
 // Where the desktop client's installers and their sidecars live. Said once here because three things need it: the installing page's download boxes link to it, downloads.js fetches sidecars from it, and the dev proxy below forwards to it. The install commands on that page name it too, as plain text in their fences. This site is docs.ftorrent.com, so in production the page fetches sidecars from that other host, across origins, which works because ftorrent.com sends an Access-Control-Allow-Origin header with its downloads.
 const origin = 'https://ftorrent.com'
@@ -56,8 +57,8 @@ export default defineConfig({
 		plugins: [stagedSidecars()],
 		// VitePress's "Last updated" line swapped for the theme's own LastUpdated.vue, which writes the date the roadmap's way, 2026-Oct-08 01:04 UTC, in place of Intl's reader-locale form. An alias on the internal component's path is how VitePress says to override one of its own components.
 		resolve: { alias: [{ find: /^.*\/VPDocFooterLastUpdated\.vue$/, replacement: fileURLToPath(new URL('./theme/components/LastUpdated.vue', import.meta.url)) }] },
-		// The report page inlines its nine figures so they take the site's colors, and VitePress ships them in the page's script as well as in its HTML, which puts that one chunk past Vite's 500 kB warning on purpose. The limit is raised just past it, so a chunk that grows for some other reason still warns.
-		build: { chunkSizeWarningLimit: 600 },
+		// Two chunks pass Vite's 500 kB warning on purpose. The report page inlines its nine figures so they take the site's colors, and VitePress ships them in the page's script as well as in its HTML. And the local search index, the text of every page in one file, grows with each article; it downloads only when a reader opens the search box, so an ordinary page view never pays for it. Search stays in the browser: we always want to avoid a server-side search service, so this limit rises with the writing instead. It's 2 MB, quick on a modern connection, and a chunk that grows past that still warns.
+		build: { chunkSizeWarningLimit: 2*Size.mb/1000 },// Vite divides a chunk's bytes by 1000 before comparing, so the limit is in thousands of bytes
 		server: {
 			proxy: {
 				// every sidecar, matched by shape, reached only for what stagedSidecars above did not find on this machine
@@ -102,16 +103,10 @@ export default defineConfig({
 			{
 				text: 'Project',
 				items: [
-					{ text: 'Roadmap in Reverse', link: '/roadmap-in-reverse' }
-				]
-			},
-			{
-				text: 'Essays and Guides',
-				items: [
+					{ text: 'Installing ftorrent', link: '/installing-ftorrent' },
+					{ text: 'Roadmap in Reverse', link: '/roadmap-in-reverse' },
 					{ text: 'Names and Numbers', link: '/names-and-numbers' },
 					{ text: 'Desktop Architecture', link: '/desktop-architecture' },
-					{ text: 'Installing ftorrent', link: '/installing-ftorrent' },
-					{ text: 'How Can Two Peers Connect?', link: '/how-peers-connect' },
 					{ text: 'libtorrent Provenance', link: '/libtorrent-provenance' },
 					{ text: 'Software Selections', link: '/software-selections' },
 					{ text: 'Tracker Load', link: '/tracker-load' },
@@ -127,49 +122,40 @@ export default defineConfig({
 				]
 			},
 			{
-				text: 'Planning',
-				items: [
-					{ text: 'Desktop Client Planning', link: '/desktop-client-planning' },
-					{ text: 'Good Service Planning', link: '/good-service-planning' }
-				]
-			},
-			{
-				text: 'How the Internet Works',
+				text: 'Internet',
 				items: [
 					{ text: 'Reading IP Addresses', link: '/ip-addresses' },
+					{ text: 'How Can Two Peers Connect?', link: '/how-peers-connect' },
 					{ text: 'Glossary', link: '/glossary' }
 				]
 			},
 			{
-				text: 'How BitTorrent Works',
+				text: 'BitTorrent',
 				items: [
 					{ text: 'Tracking the Trackers', link: '/tracker-lists' }
 				]
 			},
 			{
-				text: 'Repository Documentation',
+				text: 'Drafts',
 				items: [
-					{ text: 'Repository Overview', link: 'https://github.com/zootella/ftorrent/blob/master/README.md' },
+					{ text: 'Desktop Client Planning', link: '/desktop-client-planning' },
+					{ text: 'Good Service Planning', link: '/good-service-planning' },
+					{ text: 'Decentralized Infrastructure', link: '/decentralized-infrastructure' },
+					{ text: 'Magnet Link User Guide', link: '/magnet-link-user-guide' },
+					{ text: 'How the DHT Works', link: '/how-the-dht-works' }
+				]
+			},
+			{
+				text: 'Software',
+				items: [
 					{ text: 'Dockerizing Aquatic', link: 'https://github.com/zootella/ftorrent/blob/master/open/README.md' },
-					{ text: 'Tracker Page', link: 'https://github.com/zootella/ftorrent/blob/master/open/page/README.md' },
 					{ text: 'Tracker Gauge', link: 'https://github.com/zootella/ftorrent/blob/master/open/gauge/README.md' },
 					{ text: 'Tracker Circuit Breaker', link: 'https://github.com/zootella/ftorrent/blob/master/open/breaker/README.md' },
 					{ text: 'DHT Bootstrap Node', link: 'https://github.com/zootella/ftorrent/blob/master/open/dht/README.md' },
 					{ text: 'Connection Checker', link: 'https://github.com/zootella/ftorrent/blob/master/good/README.md' },
-					{ text: 'Tracker Checker', link: 'https://github.com/zootella/ftorrent/blob/master/list/README.md' },
-					{ text: 'Home Page', link: 'https://github.com/zootella/ftorrent/blob/master/site/README.md' },
+					{ text: 'Tracker List', link: 'https://github.com/zootella/ftorrent/blob/master/list/README.md' },
 					{ text: 'Desktop Client', link: 'https://github.com/zootella/ftorrent/blob/master/desktop/README.md' },
-					{ text: 'Desktop Client on Linux', link: 'https://github.com/zootella/ftorrent/blob/master/desktop/linux/README.md' },
-					{ text: 'Documentation Website', link: 'https://github.com/zootella/ftorrent/blob/master/docs/README.md' },
-					{ text: 'Open Address, Closed Device Scripts', link: 'https://github.com/zootella/ftorrent/blob/master/docs/research/ipv6/README.md' }
-				]
-			},
-			{
-				text: 'Notes and Planning (TODO)',
-				items: [
-					{ text: 'Decentralized Infrastructure', link: '/decentralized-infrastructure' },
-					{ text: 'Magnet Link User Guide', link: '/magnet-link-user-guide' },
-					{ text: 'How the DHT Works', link: '/how-the-dht-works' }
+					{ text: 'Desktop Client on Linux', link: 'https://github.com/zootella/ftorrent/blob/master/desktop/linux/README.md' }
 				]
 			}
 		],
