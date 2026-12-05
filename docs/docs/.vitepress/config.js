@@ -87,7 +87,7 @@ export default defineConfig({
 		origin,// not a theme setting; themeConfig is just how VitePress hands a value of our own to the app, where useData().theme reads it
 
 		// https://vitepress.dev/reference/default-theme-config
-		outline: { level: [2, 3] },
+		outline: 'deep',// the outline on the right of an article lists every level of heading under its title, h2 through h6, each indented under the one above; VitePress's default is h2 alone, and a long article that groups its sections needs all of them to be found
 
 		// An index built at build time and searched in the browser, with no outside service.
 		search: { provider: 'local' },

@@ -401,6 +401,12 @@ From 1280px, VitePress gives the outline a column of its own to the right of the
 	visibility: hidden;/* once the fade finishes, out of reach of the pointer and the keyboard both; visibility switches at the end of a fade out and the start of a fade in, so the fade itself still shows */
 }
 
+/* The outline's marker, the bar that slides beside the heading you're reading. VitePress draws it 2px wide and 18px tall in the brand color, on the hairline the outline hangs from, which is easy to lose beside an outline three levels deep. Here it's 8px wide, centered on the same hairline, in the same orange, so the eye finds its place in a long article at a glance. */
+.VPDocAsideOutline .outline-marker {
+	left: -4px;
+	width: 8px;
+}
+
 /* A references list at the same 14px as the header and the captions, since the two ends of a research article are apparatus rather than prose. The selector is the ordered list directly under a heading named References, by the id VitePress gives that heading, so the markdown stays a plain list. The ink stays the body's: a reference is read and followed, not glanced at. */
 .vp-doc h2#references + ol {
 	font-size: 14px;
